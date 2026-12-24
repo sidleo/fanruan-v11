@@ -2,7 +2,7 @@
 name: fanruan-v11
 description: "使用独立命令 frcli11 操作 FineReport V11 报表服务器与决策平台。覆盖 server、report（目录/参数/数据集 SQL/数据集预览/模板下载上传/离线 CPT 检查与创作/结构编辑）、export（PDF/Excel/RTF/图片/CSV/批量）、attach、system（版本/健康/模块/权限/登录策略/日志占用）、entry（条目/消息）、user（用户/组织/当前账号角色/语言/收藏/首页）、schedule（定时任务/执行记录/日志）、inspect（运行时性能巡检，插件启用时）与 rpc（远程设计服务，只读白名单/写需确认）。触发词：FineReport 11、帆软、frcli11、V11、远程设计、模板导出、CPT 检查/编辑、数据集预览、定时任务、RPC、接口逆向、本地 Demo/FVS 看板学习。"
 metadata:
-  version: 0.1.0
+  version: 0.1.1
   requires:
     bins: ["frcli11"]
   cliHelp: "frcli11 --help"
@@ -101,7 +101,7 @@ FRCLI11_TIMEOUT=300 frcli11 export excel "demo_group/report.cpt" \
 python3 -c "print(open('out/report_20260331.xlsx','rb').read(4) == b'PK\\x03\\x04')"
 ```
 
-`export` 会校验文件头/HTML 出错页/排队页；Word 导出实际是 **RTF**，默认后缀 `.rtf`；image 导出过大报 11100023 时改 PDF/Excel。复杂模板给 `FRCLI11_TIMEOUT` 设 300（批量 600）。远程设计通道单独用 `FRCLI11_RD_TIMEOUT`（默认 300）。
+`export` 会校验文件头/HTML 出错页/排队页；Word 导出实际是 **RTF**，默认后缀 `.rtf`；image 导出过大报 11100023 时改 PDF/Excel。复杂模板给 `FRCLI11_TIMEOUT` 设 300（批量 600）；超大模板单次导出可能耗时十几到数十分钟，可设到 1800–3600 并放后台运行、轮询日志/产物；若报连接被重置（不是超时），原样重试通常比继续调大超时更有效。远程设计通道单独用 `FRCLI11_RD_TIMEOUT`（默认 300）。
 
 ```bash
 # 当前账号（V11 新增只读）
@@ -152,7 +152,7 @@ V11 本地 Demo 语料的实测画像、代表样板（CPT 与 FVS）和可复�
   `export FRCLI11_WRITE_SCOPE="<授权目录>"`，或对本目标显式 `--any-path`。未设范围一律拒绝，且在任何网络请求前拒绝。
 - 覆盖/删除已有模板前先 `report download` 备份、确认影响；自动备份在 `~/.frcli11/backups/`；写后回读校验。
 - 定时任务 `create/update/delete/run/pause/resume`、权限/集群/备份等写操作会影响生产，先在 V11 测试实例或专用临时对象验证并取得确认；`run` 可能触发推送下游。不要拿线上现有任务做试验。
-- 模板锁 `TplLockedException` 多半是 Designer 正打开模板；等对方关闭，不硬抢锁、不 `kill -9`。
+- 模板锁 `TplLockedException` 多半是 Designer 正打开模板；等对方关闭，不硬抢锁、不 `kill -9`。普通写竞争已自动重试约 5s；自动化可设 `FRCLI11_WAIT_LOCK=60` 延长等待；强杀残留锁可约半小时自解，期间可先写新文件名（如 `xxxV2.cpt`）绕过。
 - `rpc` 写方法需 `--yes` 且满足写范围；`deny` 方法永远拒绝。`rpc services --local` 可离线查看。
 
 ## 8. V11 常见坑

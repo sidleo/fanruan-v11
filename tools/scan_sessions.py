@@ -116,6 +116,20 @@ FRCLI11_ERR = re.compile(
     re.I,
 )
 
+#: 纯 help 文本：Click 的 Usage/Commands/Options 帮助页可能含「定位失败原因」等字样，
+#: 不能落进 ERR 的兜底匹配。真正的用法错误（No such command / Error: …）仍要报出。
+HELP_USAGE = re.compile(r"(?m)^Usage:\s+(?:python3?\s+-m\s+)?frcli(?:11)?\b", re.I)
+HELP_ERROR = re.compile(
+    r'(?im)^\s*Error:|\bNo such (?:command|option)\b|\bMissing argument\b|\bInvalid value\b'
+    r'|Traceback|"status":\s*"error"|"code":\s*"'
+)
+
+
+def looks_like_help(text: str) -> bool:
+    """纯帮助页（没有 Error:/No such command 等）不参与报错判定。"""
+    return bool(HELP_USAGE.search(text) and "Options:" in text and not HELP_ERROR.search(text))
+
+
 #: cwd 落在这些目录里 = **本 skill 的维护会话**（我们自己在改它），
 #: 里面的"报错"多是自测输出，报告里单独标注以免当成真实用户问题。
 MAINT_DIRS = ("Project/fanruan_v11", "Project/fanruan/", "Project/yh-skill")
@@ -226,6 +240,8 @@ def scan(rows: list[dict]) -> dict:
     for cid in frcli_call_ids:
         blob = results.get(cid)
         if not blob:
+            continue
+        if looks_like_help(blob):
             continue
         if not (ERR.search(blob) or FRCLI11_ERR.search(blob)):
             continue

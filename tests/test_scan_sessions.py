@@ -307,3 +307,30 @@ def test_unnamed_record_contract():
         _call_raw("", "frcli11 server test", "c3|s"),
     ]
     assert ss.scan(rows)["frcli_cmds"] == ["frcli11 report list", "frcli11 server test"]
+
+def test_schedule_help_with_failure_wording_is_not_counted_as_error():
+    """纯 help 文本里出现「定位失败原因」不算报错；真正的 Click 用法错误仍要算。
+
+    2026-12-24 真实会话：`frcli11 schedule --help` 输出被旧 `ERR` 兜底匹配到「失败」，
+    扫描器报出 2 条假报错，掩盖真实证据。
+    """
+    help_text = (
+        "Usage: python -m frcli11 schedule [OPTIONS] COMMAND [ARGS]...\n"
+        "  Commands:\n"
+        "    log        查看单条调度日志详情（节点树，定位失败原因）\n"
+        "    history    查看定时任务执行历史\n"
+        "  Options:\n    --help  Show this message and exit.\n"
+    )
+    rows = [_call("frcli11 schedule --help", "help1|s"), _result(help_text, "help1|s")]
+    res = ss.scan(rows)
+    assert len(res["frcli_cmds"]) == 1
+    assert res["errors"] == [], "纯 help 文本不该算报错"
+
+    err_rows = [
+        _call("frcli11 schedule nonexistent", "err1|s"),
+        _result("Usage: python -m frcli11 schedule [OPTIONS] COMMAND [ARGS]...\n"
+                "Try 'python -m frcli11 schedule --help' for help.\n"
+                "Error: No such command 'nonexistent'.\n", "err1|s"),
+    ]
+    err_res = ss.scan(err_rows)
+    assert err_res["errors"], "真正的 Click 用法错误仍要被扫描到"

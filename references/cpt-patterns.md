@@ -32,6 +32,7 @@
 export PATH="/opt/homebrew/bin:$HOME/.local/bin:$PATH"
 export FRCLI11_WRITE_SCOPE="demo_group/demo_user/skill测试"   # 写操作 fail-closed，必须先设
 export FRCLI11_TIMEOUT=300                                     # 默认 30s 对复杂报表必然超时（REST 导出/读数）
+# 超大报表单次导出可能十几到数十分钟：TIMEOUT 可设 1800–3600，放后台运行并轮询日志/产物
 export FRCLI11_RD_TIMEOUT=600                                   # 远程设计通道（改模板/report download 等）的超时，与 FRCLI11_TIMEOUT 无关
 cd <本项目目录>
 frcli11() { PYTHONPATH=src <venv>/bin/python -m frcli11 "$@"; }   # 或 pip install -e .
