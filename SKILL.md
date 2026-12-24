@@ -151,7 +151,7 @@ V11 本地 Demo 语料的实测画像、代表样板（CPT 与 FVS）和可复�
 - 模板写入（`upload/delete/edit --apply/cell/... --apply`）必须显式指定写范围：
   `export FRCLI11_WRITE_SCOPE="<授权目录>"`，或对本目标显式 `--any-path`。未设范围一律拒绝，且在任何网络请求前拒绝。
 - 覆盖/删除已有模板前先 `report download` 备份、确认影响；自动备份在 `~/.frcli11/backups/`；写后回读校验。
-- 定时任务 `create/update/delete/run/pause/resume`、权限/集群/备份等写操作会影响生产，先在 V11 测试实例或专用临时对象验证并取得确认；`run` 可能触发推送下游。不要拿线上现有任务做试验。
+- 定时任务 `create/update/delete/run/pause/resume`、权限/集群/备份等写操作会影响生产，先在 V11 测试实例或专用临时对象验证并取得确认；`run` 可能触发推送下游。不要拿线上现有任务做试验。`schedule run` 返回 ok 只代表平台已受理请求，触发是异步的：用 `schedule history/record/executing` 跟进到实际结束，并独立核对产物/下游消息是否送达；日志节点 `status=1` 不等于推送成功。
 - 模板锁 `TplLockedException` 多半是 Designer 正打开模板；等对方关闭，不硬抢锁、不 `kill -9`。普通写竞争已自动重试约 5s；自动化可设 `FRCLI11_WAIT_LOCK=60` 延长等待；强杀残留锁可约半小时自解，期间可先写新文件名（如 `xxxV2.cpt`）绕过。
 - `rpc` 写方法需 `--yes` 且满足写范围；`deny` 方法永远拒绝。`rpc services --local` 可离线查看。
 
