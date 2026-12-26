@@ -2,7 +2,7 @@
 name: fanruan-v11
 description: "使用独立命令 frcli11 操作 FineReport V11 报表服务器与决策平台。覆盖 server、report（目录/参数/数据集 SQL/数据集预览/模板下载上传/离线 CPT 检查与创作/结构编辑）、export（PDF/Excel/RTF/图片/CSV/批量）、attach、system（版本/健康/模块/权限/登录策略/日志占用）、entry（条目/消息）、user（用户/组织/当前账号角色/语言/收藏/首页）、schedule（定时任务/执行记录/日志）、inspect（运行时性能巡检，插件启用时）与 rpc（远程设计服务，只读白名单/写需确认）。触发词：FineReport 11、帆软、frcli11、V11、远程设计、模板导出、CPT 检查/编辑、数据集预览、定时任务、RPC、接口逆向、本地 Demo/FVS 看板学习。"
 metadata:
-  version: 0.1.1
+  version: 0.1.2
   requires:
     bins: ["frcli11"]
   cliHelp: "frcli11 --help"
@@ -115,7 +115,8 @@ frcli11 system log-size
 frcli11 schedule list -f table
 frcli11 schedule get "<任务名>"          # 拿 taskId / detail
 frcli11 schedule record "<任务名>" --all
-frcli11 schedule log "<任务名>_same_fire_<时间戳>"
+frcli11 schedule history "<任务名>" -n 5     # 日志详情 id 取这里的 id（<任务名>_same_fire_<时间戳>）
+frcli11 schedule log "<history 返回的 id>"  # 不能用 schedule record 里的 uuid/id
 
 # 远程设计
 frcli11 rpc services -f table
@@ -151,7 +152,7 @@ V11 本地 Demo 语料的实测画像、代表样板（CPT 与 FVS）和可复�
 - 模板写入（`upload/delete/edit --apply/cell/... --apply`）必须显式指定写范围：
   `export FRCLI11_WRITE_SCOPE="<授权目录>"`，或对本目标显式 `--any-path`。未设范围一律拒绝，且在任何网络请求前拒绝。
 - 覆盖/删除已有模板前先 `report download` 备份、确认影响；自动备份在 `~/.frcli11/backups/`；写后回读校验。
-- 定时任务 `create/update/delete/run/pause/resume`、权限/集群/备份等写操作会影响生产，先在 V11 测试实例或专用临时对象验证并取得确认；`run` 可能触发推送下游。不要拿线上现有任务做试验。`schedule run` 返回 ok 只代表平台已受理请求，触发是异步的：用 `schedule history/record/executing` 跟进到实际结束，并独立核对产物/下游消息是否送达；日志节点 `status=1` 不等于推送成功。
+- 定时任务 `create/update/delete/run/pause/resume`、权限/集群/备份等写操作会影响生产，先在 V11 测试实例或专用临时对象验证并取得确认；`run` 可能触发推送下游。不要拿线上现有任务做试验。补跑/查询前先 `frcli11 server list` 确认当前实例；若环境已统一迁移到 V11，只使用目标 V11 实例，不要混用其他实例或其他 CLI，重复补跑可能导致重复推送。`schedule run` 返回 ok 只代表平台已受理请求，触发是异步的：用 `schedule history/record/executing` 跟进到实际结束，并独立核对产物/下游消息是否送达（例如查平台推送日志 `system/weixin/推送日志.cpt` 或下游群消息）；日志节点 `status=1` 不等于推送成功。`schedule log` 的 log_id 只能取 `schedule history` 返回的 `id`，不能用 `schedule record` 的 uuid/id。
 - 模板锁 `TplLockedException` 多半是 Designer 正打开模板；等对方关闭，不硬抢锁、不 `kill -9`。普通写竞争已自动重试约 5s；自动化可设 `FRCLI11_WAIT_LOCK=60` 延长等待；强杀残留锁可约半小时自解，期间可先写新文件名（如 `xxxV2.cpt`）绕过。
 - `rpc` 写方法需 `--yes` 且满足写范围；`deny` 方法永远拒绝。`rpc services --local` 可离线查看。
 
