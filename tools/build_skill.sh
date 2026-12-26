@@ -106,7 +106,7 @@ check || exit 1
 echo "—— 打包 ——"
 TMP=$(mktemp -d)
 mkdir -p "$TMP/fanruan-v11"
-for p in SKILL.md README.md AGENTS.md pyproject.toml .gitignore src tests references docs tools; do
+for p in SKILL.md README.md AGENTS.md LICENSE pyproject.toml .gitignore src tests references docs tools; do
     [ -e "$p" ] && cp -R "$p" "$TMP/fanruan-v11/"
 done
 mkdir -p dist

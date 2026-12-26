@@ -1,6 +1,13 @@
-# fanruan_v11
+# FineReport V11 CLI & Agent Skill（fanruan-v11 / frcli11）
 
-`fanruan_v11` 提供与 FineReport V11 决策平台交互的独立命令行工具 **`frcli11`** 和 Agent skill **`fanruan-v11`**，使用独立的 `frcli11` 命令、`~/.frcli11/` 配置与 `FRCLI11_*` 环境变量。
+[![Tests](https://github.com/sidleo/fanruan-v11/actions/workflows/tests.yml/badge.svg)](https://github.com/sidleo/fanruan-v11/actions/workflows/tests.yml)
+[![Release](https://img.shields.io/github/v/release/sidleo/fanruan-v11?label=release)](https://github.com/sidleo/fanruan-v11/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
+
+**用命令行和 AI Agent 操作 FineReport V11（帆软报表）：查报表、预览数据集、导出 Excel/PDF、编辑 CPT 模板、管理定时任务、调用远程设计 RPC。**
+
+`fanruan_v11` 提供独立命令行工具 **`frcli11`** 和 Agent skill **`fanruan-v11`**，面向报表开发、运维自动化与 Agent 工作流；使用独立的 `~/.frcli11/` 配置与 `FRCLI11_*` 环境变量。
 
 当前版本 **0.1.2**。验证基线是 FineReport Designer 11.5.18 + 服务端 11.0.28；这只是本次验证环境，不是运行前提。其他环境可用不同 V11 小版本、插件、部署上下文和安装路径，使用前用 `frcli11 system version` / `server test` 核对，并按目标安装包重新生成 RPC 清单或数据集预览骨架。
 
@@ -71,3 +78,26 @@ FINEREPORT_HOME="$FINEREPORT_HOME" PYTHONPATH=src python3 -m frcli11.rpc_catalog
 # 回归测试
 PYTHONPATH=src python3 -m pytest tests/ -q
 ```
+
+## English overview
+
+**FineReport V11 CLI & Agent Skill (`frcli11` / `fanruan-v11`)** is a Python 3.10+ command-line toolkit and agent skill for FineReport V11 (FanRuan decision platform). It covers report management, dataset SQL and preview, Excel/PDF/RTF/image/CSV export, safe CPT template editing, scheduled task inspection and triggering, remote design RPC, and offline study tools for the bundled Demo corpus (CPT profiles and FVS dashboard inspection).
+
+```bash
+git clone https://github.com/sidleo/fanruan-v11.git
+cd fanruan-v11
+python3 -m venv .venv && source .venv/bin/activate
+python -m pip install -e .
+frcli11 --help
+```
+
+See [SKILL.md](SKILL.md) for the agent workflow and [references/install.md](references/install.md) for setup and environment-specific configuration.
+
+## 参与贡献
+
+- 发现 Bug 或有新需求：欢迎提交 Issue（请勿包含真实服务器地址、账号、Token 或业务数据）。
+- 欢迎 PR；提交前请运行 `PYTHONPATH=src python3 -m pytest tests/ -q`，并确保不引入敏感信息。
+
+## License
+
+MIT License。详见 [LICENSE](LICENSE)。
