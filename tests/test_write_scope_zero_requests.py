@@ -90,8 +90,14 @@ def test_in_scope_reaches_network(sentinel, tmp_path):
     """
     local = tmp_path / "x.cpt"
     local.write_bytes(b"<WorkBook/>")
+    cfg = tmp_path / "config.yaml"
+    cfg.write_text(
+        "default: t\ninstances:\n  t:\n    url: http://127.0.0.1:1\n"
+        "    username: u\n    password: p\n    workspace: /webroot\n",
+        encoding="utf-8",
+    )
     res = _invoke(["report", "upload", str(local), SCOPE + "/x.cpt"],
-                  env={"FRCLI11_WRITE_SCOPE": SCOPE})
+                  env={"FRCLI11_WRITE_SCOPE": SCOPE, "FRCLI11_CONFIG": str(cfg)})
     assert sentinel, "范围内没有发出任何请求：哨兵接缝选错了（应为 httpx.Client.request）"
     assert res.exit_code != 0        # 哨兵抛错，命令在这里被叫停
 

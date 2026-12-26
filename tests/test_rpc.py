@@ -432,15 +432,17 @@ def test_hashset_is_decoded_flattened():
 
 def test_date_millis_live_in_superclass_custom_data():
     """回归：毫秒在 java.util.Date 那一层，只看叶子类取不到（VcsOperator 的提交时间）。"""
+    import datetime
     from frcli11.reportops import _timestamp
+    expected = datetime.datetime.fromtimestamp(1700000000).strftime("%Y-%m-%d %H:%M:%S")
     d = jser.JavaReader(bytes.fromhex(DATE)).read()
     assert [c for c, _i, _r in d.custom_chain] == ["java.util.Date"]
-    assert _timestamp(d) == "2023-11-15 06:13:20"
+    assert _timestamp(d) == expected
     ts = jser.JavaReader(bytes.fromhex(TIMESTAMP)).read()
     # Timestamp 自身没有 writeObject（nanos 是普通字段），块数据只在父类 Date 那一层
     assert [c for c, _i, _r in ts.custom_chain] == ["java.util.Date"]
     assert ts.fields["nanos"] == 0
-    assert _timestamp(ts) == "2023-11-15 06:13:20"
+    assert _timestamp(ts) == expected
 
 
 def test_simplify_guards_cycles():

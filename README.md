@@ -9,7 +9,7 @@
 
 `fanruan_v11` 提供独立命令行工具 **`frcli11`** 和 Agent skill **`fanruan-v11`**，面向报表开发、运维自动化与 Agent 工作流；使用独立的 `~/.frcli11/` 配置与 `FRCLI11_*` 环境变量。
 
-当前版本 **0.1.2**。验证基线是 FineReport Designer 11.5.18 + 服务端 11.0.28；这只是本次验证环境，不是运行前提。其他环境可用不同 V11 小版本、插件、部署上下文和安装路径，使用前用 `frcli11 system version` / `server test` 核对，并按目标安装包重新生成 RPC 清单或数据集预览骨架。
+当前版本 **0.1.3**。验证基线是 FineReport Designer 11.5.18 + 服务端 11.0.28；这只是本次验证环境，不是运行前提。其他环境可用不同 V11 小版本、插件、部署上下文和安装路径，使用前用 `frcli11 system version` / `server test` 核对，并按目标安装包重新生成 RPC 清单或数据集预览骨架。
 
 ## 能力
 

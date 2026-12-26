@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "frcli11"
-version = "0.1.2"
+version = "0.1.3"
 description = "FineReport V11 CLI 工具"
 requires-python = ">=3.10"
 dependencies = [

@@ -2,7 +2,7 @@
 name: fanruan-v11
 description: "使用独立命令 frcli11 操作 FineReport V11 报表服务器与决策平台。覆盖 server、report（目录/参数/数据集 SQL/数据集预览/模板下载上传/离线 CPT 检查与创作/结构编辑）、export（PDF/Excel/RTF/图片/CSV/批量）、attach、system（版本/健康/模块/权限/登录策略/日志占用）、entry（条目/消息）、user（用户/组织/当前账号角色/语言/收藏/首页）、schedule（定时任务/执行记录/日志）、inspect（运行时性能巡检，插件启用时）与 rpc（远程设计服务，只读白名单/写需确认）。触发词：FineReport 11、帆软、frcli11、V11、远程设计、模板导出、CPT 检查/编辑、数据集预览、定时任务、RPC、接口逆向、本地 Demo/FVS 看板学习。"
 metadata:
-  version: 0.1.2
+  version: 0.1.3
   requires:
     bins: ["frcli11"]
   cliHelp: "frcli11 --help"
