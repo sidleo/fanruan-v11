@@ -955,7 +955,7 @@ class FineReportClient:
     # ========== 定时任务 ==========
 
     def list_schedules(self) -> list[dict]:
-        """列出所有定时任务名称（认证/连接错误照常抛出，不伪装成空列表）"""
+        """列出当前账号的定时任务名称（认证/连接错误照常抛出，不伪装成空列表）"""
         self._ensure_auth()
         url = f"{self.config.workspace}/decision/v10/schedule/task/names"
         resp = self._get(url)
@@ -972,8 +972,8 @@ class FineReportClient:
 
         参数默认是**任务名**（平台 `task/search` 是**子串模糊**搜索，取第一条；写命令必须自己
         校验返回的 taskName 与输入完全一致，见 commands/schedule.py）；也接受 UUID 形式的
-        taskId（用 `task/listAll/2` 反查任务名，实测该列表只含**当前账号创建**的任务，
-        非本人任务按名可查、按 id 反查会失败；`task/search` 传 id 只会静默返回空）。
+        taskId（用 `task/listAll/2` 反查任务名，实测该列表通常只含**当前账号创建**的任务；
+        某些权限下可能列出少量他人任务名，但按名查详情/记录可能仍为空。非本人任务按 id 反查会失败；`task/search` 传 id 只会静默返回空）。
         """
         self._ensure_auth()
         url = f"{self.config.workspace}/decision/v10/schedule/task/search"
@@ -1320,8 +1320,8 @@ class FineReportClient:
 
     def list_schedule_tasks(self, page: int = 1, count: int = 20, all_tasks: bool = False,
                             privilege_type: int = 2) -> dict:
-        """任务列表（带 taskId）。all_tasks=True 走 listAll（不分页，但**只含当前账号创建**的任务，
-        实测 397 vs 名单 1155；要全部任务名用 `list_schedules()` / `schedule list`）。"""
+        """任务列表（带 taskId）。all_tasks=True 走 listAll（不分页；默认 privilege=2 通常只含当前账号创建的任务，
+        但某些权限下可能列出少量他人任务名，详情/记录仍需权限；全部任务名另见 `list_schedules()`）。"""
         self._ensure_auth()
         base = f"{self.config.workspace}/decision/v10/schedule/task"
         if all_tasks:

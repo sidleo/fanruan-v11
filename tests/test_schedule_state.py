@@ -304,6 +304,19 @@ def test_cli_get_unknown_uuid_hints_task_name(monkeypatch):
     assert "看起来是 taskId" in res.output and "任务名" in res.output
 
 
+def test_cli_get_other_users_task_hint_mentions_permission(monkeypatch):
+    """他人任务可见任务名（tasks --all）但 get 查不到详情时，不能误导为“任务不存在”。"""
+    fake = _FakeTaskClient()
+    fake.raise_not_found = True
+    _patch_client(monkeypatch, fake)
+    res = CliRunner().invoke(
+        schedule_cmd.schedule_group, ["get", "demo_other_user_task"])
+    assert res.exit_code == 1
+    assert "无权查看详情" in res.output
+    assert "schedule tasks --all" in res.output
+    assert "所有者或管理员" in res.output
+
+
 def test_cli_tasks_hints_has_next(monkeypatch):
     class C:
         def __enter__(self):

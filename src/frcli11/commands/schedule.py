@@ -27,10 +27,13 @@ def _is_uuid(value: str) -> bool:
 def _not_found_hint(value: str) -> str:
     """命令参数可能是任务名、也可能被误传成 taskId（两者不同接口）。"""
     if _is_uuid(value):
-        return (f"任务不存在: {value}（看起来是 taskId；get/pause/resume/update 也接受 taskId，"
+        return (f"任务不存在或当前账号无权查看详情: {value}（看起来是 taskId；get/pause/resume/update 也接受 taskId，"
                 "但 UUID 反查只用**本人创建**的任务列表；非本人任务请用完整任务名。"
                 "delete 收 id，其它命令收任务名）")
-    return f"任务不存在: {value}（用 `schedule list` / `schedule tasks --all` 查任务名）"
+    return (f"任务不存在或当前账号无权查看详情: {value}"
+            "（可能是他人任务：`schedule tasks --all --privilege 2` 可能列出任务名，"
+            "但按名查详情/执行记录可能为空；详情、记录与操作需任务所有者或管理员权限。"
+            "先确认完整任务名，本人任务可用 `schedule list` / `schedule tasks --all` 核对）")
 
 
 def _resolve_write_task(client, task_name: str) -> dict:
@@ -60,7 +63,7 @@ def schedule_group():
 @click.option("-f", "--format", "fmt", type=click.Choice(["json", "table"]), default="json")
 @click.option("-i", "--instance", help="FineReport 实例名")
 def list_schedules(fmt, instance):
-    """列出所有定时任务"""
+    """列出当前账号的定时任务名（不含仅他人可见的任务）"""
     try:
         client = get_client(instance)
         with client:
@@ -315,12 +318,12 @@ def update_schedule(task_name, description, template, instance):
 @schedule_group.command("tasks")
 @click.option("--page", default=1, help="页码（从 1 开始）")
 @click.option("--count", "-n", default=20, help="每页条数")
-@click.option("--all", "all_tasks", is_flag=True, help="取本人创建任务全量（task/listAll/2，不分页；全部任务名用 schedule list）")
-@click.option("--privilege", default=2, help="平台权限视角参数（实测 2；listAll 仅返回本人创建任务）")
+@click.option("--all", "all_tasks", is_flag=True, help="取 listAll 全量（不分页；默认 /listAll/2 可能含少量他人可见任务名，随权限变化）")
+@click.option("--privilege", default=2, help="平台权限视角参数（实测 2；可见范围随权限变化，可能含他人任务名，但详情/操作仍需权限）")
 @click.option("-f", "--format", "fmt", type=click.Choice(["json", "table"]), default="json")
 @click.option("-i", "--instance", help="FineReport 实例名")
 def tasks_schedule(page, count, all_tasks, privilege, fmt, instance):
-    """任务列表（含 taskId，比 `schedule list` 只给名字更全）"""
+    """任务列表（含 taskId；可见范围随权限变化，可能含仅他人可见任务名）"""
     try:
         client = get_client(instance)
         with client:
