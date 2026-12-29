@@ -4,6 +4,7 @@
 [![Release](https://img.shields.io/github/v/release/sidleo/fanruan-v11?label=release)](https://github.com/sidleo/fanruan-v11/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
+[![skills.sh](https://skills.sh/b/sidleo/fanruan-v11)](https://skills.sh/sidleo/fanruan-v11)
 
 **用命令行和 AI Agent 操作 FineReport V11（帆软报表）：查报表、预览数据集、导出 Excel/PDF、编辑 CPT 模板、管理定时任务、调用远程设计 RPC。**
 
@@ -49,7 +50,17 @@ frcli11 server test v11
 frcli11 system version -f table
 ```
 
-已有依赖时也可直接 `PYTHONPATH=src python3 -m frcli11 ...`；内置启动入口是 `references/frcli11` / `references/run.py`。skill 安装入口为 `~/.agents/skills/fanruan-v11 -> <本目录>`。Agent 使用说明见 [SKILL.md](SKILL.md)。
+已有依赖时也可直接 `PYTHONPATH=src python3 -m frcli11 ...`；内置启动入口是 `references/frcli11` / `references/run.py`。
+
+### 作为 Agent skill 安装
+
+skill 只依赖标准的 `SKILL.md` 和随包文件，不绑定特定 Agent。用 [skills CLI](https://github.com/vercel-labs/skills) 安装：
+
+```bash
+npx skills add sidleo/fanruan-v11
+```
+
+也可以手动把仓库放到所用 Agent 的 skill 目录（例如 `~/.agents/skills/fanruan-v11` 或 `~/.claude/skills/fanruan-v11`）；`dist/fanruan-v11.skill` 是同一份内容的 zip 包，解压到 skill 目录即可。Agent 使用说明见 [SKILL.md](SKILL.md)。
 
 **不同环境的差异**：`--workspace` 取决于部署上下文（默认 `/webroot` 不是所有部署都相同），`--url` 按实际主机/端口/反代前缀填写；`$FINEREPORT_HOME` 指向当前环境自己的安装目录。服务端 V11 小版本、插件和账号权限会改变路由/RPC/函数/Demo 的数量与可用性，换环境时先看 `frcli11 system version`、`rpc services`，并按目标安装包重新生成基线（见 [docs/逆向/README.md](docs/逆向/README.md)）。标准账号密码登录不覆盖 SSO/验证码环境。
 
