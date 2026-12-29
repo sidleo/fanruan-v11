@@ -4,7 +4,6 @@
 [![Release](https://img.shields.io/github/v/release/sidleo/fanruan-v11?label=release)](https://github.com/sidleo/fanruan-v11/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
-[![skills.sh](https://skills.sh/b/sidleo/fanruan-v11)](https://skills.sh/sidleo/fanruan-v11)
 
 **用命令行和 AI Agent 操作 FineReport V11（帆软报表）：查报表、预览数据集、导出 Excel/PDF、编辑 CPT 模板、管理定时任务、调用远程设计 RPC。**
 
