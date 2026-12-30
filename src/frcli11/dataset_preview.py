@@ -240,7 +240,10 @@ def parse_preview_xml(xml: str) -> dict:
     m = re.search(r"<RowData[^>]*>(.*?)</RowData>", xml, re.S)
     if m:
         c = re.search(r"<!\[CDATA\[(.*?)\]\]>", m.group(1), re.S)
-        rowdata = _cdata_decode(c.group(1)) if c else ""
+        # ⚠ 这里不要再 `_cdata_decode`：decode_row_text 自己会解一次 CDATA 转义。
+        # 二次解码会把 ASCII85 流里天然的 `]A` 改成 `]`，deflate 流损坏，
+        # 表现为裸 zlib `Error -3 while decompressing data`（CLI 显示 UNKNOWN）。
+        rowdata = c.group(1) if c else ""
     return {
         "columns": [{"name": n, "type": t} for n, t in zip(columns, type_list)]
         or [{"name": n, "type": ""} for n in columns],

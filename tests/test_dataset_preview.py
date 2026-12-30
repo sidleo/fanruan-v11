@@ -79,6 +79,31 @@ def test_parse_preview_xml_builds_columns_and_rows():
     assert result["rows"] == [["A1", "B", "2"], ["A2", "C", "3"]]
 
 
+def test_parse_preview_xml_rowdata_with_literal_escaped_sequence():
+    """回归（2026-12-30 真实会话）：ASCII85 流里天然含 `]A` 时，CDATA 只能反解一次。
+
+    parse_preview_xml 与 decode_row_text 都调用 `_cdata_decode` 会把它解成 `]`，
+    破坏 deflate 流，报裸 `zlib.error: Error -3 ...`（CLI 显示 UNKNOWN）。
+    """
+    enc = ("%?819!'pn-hHVoF.b]A^[ne?=:o5JQDTBRTVaRYt7%[\\7d@DA;Ql>2d2Uo)"
+           "B79lO-Q,XlU$WV!SGqjc19M-F1'P,2d<mtisl[,LTf(o7~")
+    expected = ["472700", "255709", "786931", "487282", "597530", "639979",
+                "700646", "397399", "352737", "30094", "518317", "892288",
+                "340802", "190672", "511233", "222423", "372060", "836587",
+                "270902", "356871"]
+    assert "]A" in enc  # 触发条件：ASCII85 流里天然出现与 CDATA 转义相同的 `]A`
+    rowdata = enc.replace("]", "]A")  # 平台 XMLEncodeUtils.cdataEncode
+    xml = (
+        '<TableData class="com.fr.data.impl.EmbeddedTableData">'
+        "<ColumnNames><![CDATA[a]]></ColumnNames>"
+        "<ColumnTypes><![CDATA[java.lang.Long]]></ColumnTypes>"
+        '<RowData ColumnTypes="java.lang.Long"><![CDATA[' + rowdata + "\n]]></RowData>"
+        "</TableData>\n"
+    )
+    result = D.parse_preview_xml(xml)
+    assert result["rows"] == [expected, [""]]
+
+
 def test_parse_preview_xml_without_rowdata_is_empty():
     xml = (
         '<TableData class="com.fr.data.impl.EmbeddedTableData">'

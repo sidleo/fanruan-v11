@@ -407,6 +407,8 @@ CLI：`report cell "$R" --at A1 --set-value "标题" --merge A1:B1 --apply`
 frcli11 export excel "$R" -o /tmp/x.xlsx --params '{"extype":"simple"}'
 ```
 
+反过来，宽表/复杂版面的默认分页导出还可能**长时间卡住且不报错**（逐页排版）：同一模板、同一日期实测分页跑满 1 小时未结束，改用 `extype=simple` 后 185 秒导出完成。手工导出这类模板直接带 `extype=simple`，不必等报错。
+
 ## 6. 验收（每次都做，别省）
 
 ```bash

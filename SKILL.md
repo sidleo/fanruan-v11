@@ -3,7 +3,7 @@ name: fanruan-v11
 description: "使用独立命令 frcli11 操作 FineReport V11 报表服务器与决策平台。覆盖 server、report（目录/参数/数据集 SQL/数据集预览/模板下载上传/离线 CPT 检查与创作/结构编辑）、export（PDF/Excel/RTF/图片/CSV/批量）、attach、system（版本/健康/模块/权限/登录策略/日志占用）、entry（条目/消息）、user（用户/组织/当前账号角色/语言/收藏/首页）、schedule（定时任务/执行记录/日志）、inspect（运行时性能巡检，插件启用时）与 rpc（远程设计服务，只读白名单/写需确认）。触发词：FineReport 11、帆软、frcli11、V11、远程设计、模板导出、CPT 检查/编辑、数据集预览、定时任务、RPC、接口逆向、本地 Demo/FVS 看板学习。"
 license: MIT
 metadata:
-  version: 0.1.5
+  version: 0.1.6
   requires:
     bins: ["frcli11"]
   cliHelp: "frcli11 --help"
@@ -167,6 +167,7 @@ V11 本地 Demo 语料的实测画像、代表样板（CPT 与 FVS）和可复�
 | 管理接口返回 `Fine-Dec_No_Privilege_Access_Page` | 普通账号无权限，不是 CLI 故障；读接口改用 `report/list/export` 等用户侧命令，或换有权限账号。 |
 | 较旧小版本对 11.5 文档中的新接口返回 404/HTML | 不同补丁版本能力不同；先 `system version` 核对，以目标服务返回为准，不要套用其他环境的行为。 |
 | 导出产物检查失败 | 看错误码和平台原文；HTML 出错页/排队页不算产物；不要只凭 HTTP 200。 |
+| 宽表/复杂版面导出长时间卡住（无报错） | 默认分页导出逐页排版，可能几十分钟不出结果；直接 `--params '{"extype":"simple"}'` 原样导出（同一模板、同一日期实测 185 秒完成，分页跑满 1 小时未结束）。 |
 | `inspect status` 404 | 目标未安装/未启用 `com.fr.plugin.ins`；不是登录问题。 |
 | 大模板 `report datasets` 超时 | 先 `report download`，再 `report local-inspect x.cpt --sql`（离线、秒级）。 |
 | 调度日志节点 `status=1` 但群里没收到 | `status=1` 只说明节点结束；核对平台推送日志（如 `system/weixin/推送日志.cpt` 的 `ok` 记录）或群消息。若「自定义类附件处理」节点与导出节点同秒结束（0 秒），可能没有实际执行推送；以推送日志/补跑结果为准。 |
